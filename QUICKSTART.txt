@@ -1,0 +1,31 @@
+# Quick Start Guide
+
+## Install Dependencies
+
+```bash
+pip install fastapi uvicorn pydantic pydantic-settings python-dotenv streamlit requests beautifulsoup4 pdfplumber PyPDF2 python-docx pandas numpy
+```
+
+## Start Backend
+
+```bash
+cd backend
+python main.py
+```
+
+Backend runs on: http://localhost:8000
+
+## Start Frontend
+
+```bash
+cd frontend
+streamlit run app.py
+```
+
+Frontend runs on: http://localhost:8501
+
+## Test System
+
+```bash
+python test_system.py
+```

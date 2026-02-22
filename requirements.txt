@@ -1,0 +1,37 @@
+# Core Dependencies
+fastapi
+uvicorn
+pydantic
+python-multipart
+
+# Document Processing
+pdfplumber
+PyPDF2
+python-docx
+openpyxl
+
+# AI/ML
+openai
+langchain
+langchain-openai
+chromadb
+sentence-transformers
+
+# Data Processing
+pandas
+numpy
+
+# Web Scraping & Research
+requests
+beautifulsoup4
+
+# Visualization
+matplotlib
+networkx
+
+# Database
+sqlalchemy
+
+# Utilities
+python-dotenv
+pydantic-settings

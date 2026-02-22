@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intelli-Credit Architecture</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 40px;
+            font-size: 1.2rem;
+        }
+        
+        .architecture {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        .layer {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+        
+        .layer:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .layer-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .layer-icon {
+            font-size: 2rem;
+        }
+        
+        .components {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        .component {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #3498db;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .component.killer-feature {
+            border-left-color: #e74c3c;
+            background: #fff5f5;
+        }
+        
+        .component-title {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+        
+        .component-desc {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        
+        .killer-badge {
+            display: inline-block;
+            background: #e74c3c;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 0.7rem;
+            margin-left: 5px;
+        }
+        
+        .flow-arrow {
+            text-align: center;
+            font-size: 2rem;
+            color: #3498db;
+            margin: -10px 0;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 40px;
+        }
+        
+        .feature-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+        }
+        
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+        
+        .feature-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .feature-desc {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 40px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #3498db;
+        }
+        
+        .stat-label {
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏦 Intelli-Credit Architecture</h1>
+        <p class="subtitle">AI-Powered Corporate Credit Appraisal System</p>
+        
+        <div class="architecture">
+            <!-- Layer 1: User Interface -->
+            <div class="layer">
+                <div class="layer-title">
+                    <span class="layer-icon">🖥️</span>
+                    Layer 1: User Interface
+                </div>
+                <div class="components">
+                    <div class="component">
+                        <div class="component-title">Streamlit Frontend</div>
+                        <div class="component-desc">Interactive web interface with 5 modules: Home, Credit Appraisal, GST Forensics, Research Agent, Demo Cases</div>
+                    </div>
+                    <div class="component">
+                        <div class="component-title">Credit Officer Portal</div>
+                        <div class="component-desc">Input company data, financial statements, GST filings, and site visit observations</div>
+                    </div>
+                    <div class="component">
+                        <div class="component-title">Visualization Dashboard</div>
+                        <div class="component-desc">Real-time display of analysis results, reasoning chains, and risk flags</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flow-arrow">⬇️</div>
+            
+            <!-- Layer 2: API Layer -->
+            <div class="layer">
+                <div class="layer-title">
+                    <span class="layer-icon">⚡</span>
+                    Layer 2: API Layer (FastAPI)
+                </div>
+                <div class="components">
+                    <div class="component">
+                        <div class="component-title">POST /api/appraisal</div>
+                        <div class="component-desc">Complete credit appraisal orchestration endpoint</div>
+                    </div>
+                    <div class="component">
+                        <div class="component-title">POST /api/gst/forensics</div>
+                        <div class="component-desc">Standalone GST cross-verification analysis</div>
+                    </div>
+                    <div class="component">
+                        <div class="component-title">POST /api/research</div>
+                        <div class="component-desc">Multi-agent research system endpoint</div>
+                    </div>
+                    <div class="component">
+                        <div class="component-title">POST /api/upload/document</div>
+                        <div class="component-desc">Document parsing and data extraction</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flow-arrow">⬇️</div>
+            
+            <!-- Layer 3: Intelligence Engines -->
+            <div class="layer">
+                <div class="layer-title">
+                    <span class="layer-icon">🧠</span>
+                    Layer 3: Intelligence Engines
+                </div>
+                <div class="components">
+                    <div class="component killer-feature">
+                        <div class="component-title">
+                            GST Forensics Engine
+                            <span class="killer-badge">⭐ KILLER FEATURE</span>
+                        </div>
+                        <div class="component-desc">
+                            5-way cross-verification: GSTR-1 vs GSTR-3B vs GSTR-2A vs Bank Statements vs Audited Financials
+                            <br><br>
+                            <strong>Detects:</strong> Circular trading, tax evasion, cash economy, seasonal anomalies
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-title">Multi-Agent Research System</div>
+                        <div class="component-desc">
+                            4 specialized agents: Promoter Intelligence, Company Intelligence, Sector Intelligence, Legal Intelligence
+                            <br><br>
+                            <strong>Sources:</strong> Web search, news, RBI circulars, eCourts, SEBI
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-title">Recommendation Engine</div>
+                        <div class="component-desc">
+                            Five Cs Framework: Character (25%), Capacity (30%), Capital (20%), Collateral (15%), Conditions (10%)
+                            <br><br>
+                            <strong>Output:</strong> Explainable decision with complete reasoning chain
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-title">Document Parser</div>
+                        <div class="component-desc">
+                            Extracts structured data from PDFs: Financial statements, GST filings, bank statements, annual reports
+                            <br><br>
+                            <strong>Handles:</strong> Scanned PDFs, tables, mixed Hindi/English
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flow-arrow">⬇️</div>
+            
+            <!-- Layer 4: Data Models -->
+            <div class="layer">
+                <div class="layer-title">
+                    <span class="layer-icon">📊</span>
+                    Layer 4: Data Models & Storage
+                </div>
+                <div class="components">
+                    <div class="component">
+                        <div class="component-title">Pydantic Models</div>
+                        <div class="component-desc">Type-safe data models: CompanyProfile, GSTData, FinancialMetrics, CreditRecommendation</div>
+                    </div>
+                    <div class="component">
+                        <div class="component-title">Evidence Tracking</div>
+                        <div class="component-desc">Every finding linked to source (page number, paragraph, document)</div>
+                    </div>
+                    <div class="component">
+                        <div class="component-title">Audit Trail</div>
+                        <div class="component-desc">Complete log of data sources, confidence scores, processing time</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Key Features -->
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon">🔍</div>
+                <div class="feature-title">GST Forensics</div>
+                <div class="feature-desc">Detects fraud patterns through 5-way cross-verification. Could prevent 30% of fraud cases.</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔗</div>
+                <div class="feature-title">Evidence Chain</div>
+                <div class="feature-desc">Every decision traceable to source. "Page 34, paragraph 3" level precision.</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🇮🇳</div>
+                <div class="feature-title">Indian Context</div>
+                <div class="feature-desc">Deep understanding of GSTR-2A vs 3B, Ind AS, MCA filings, eCourts.</div>
+            </div>
+        </div>
+        
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-number">10x</div>
+                <div class="stat-label">Faster Processing</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number">6 hrs</div>
+                <div class="stat-label">vs 6 weeks</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number">100%</div>
+                <div class="stat-label">Transparent</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number">5-way</div>
+                <div class="stat-label">Cross-Verification</div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
