@@ -24,6 +24,7 @@ numpy
 # Web Scraping & Research
 requests
 beautifulsoup4
+langdetect
 
 # Visualization
 matplotlib

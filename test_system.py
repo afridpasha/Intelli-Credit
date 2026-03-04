@@ -1,253 +1,276 @@
 """
-Test Script for Intelli-Credit System
-Run this to verify all components are working
+System Test Script for Intelli-Credit 3.0
+Validates core intelligence modules in isolation and as an integrated flow.
 """
 
-import sys
 import os
+import sys
 
-# Add backend to path
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'backend'))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "backend"))
 
-from models import GSTData, BankStatement, FinancialMetrics, SiteVisitObservation
+from bank_statement_analytics import BankStatementAnalyticsEngine
+from cibil_parser import CIBILParser
+from confidence_engine import ConfidenceEngine
 from gst_forensics import GSTForensicsEngine
-from research_agent import ResearchAgent
+from ml_scorer import MLScoringEngine
+from models import (
+    BankStatement,
+    CompanyProfile,
+    CreditAppraisalRequest,
+    FinancialMetrics,
+    GSTData,
+    SiteVisitObservation,
+)
 from recommendation_engine import RecommendationEngine
+from regulatory_intelligence import RegulatoryIntelligenceEngine
+from research_agent import ResearchAgent
+from site_visit_intelligence import SiteVisitIntelligenceEngine
 
-def test_gst_forensics():
-    """Test GST Forensics Engine"""
-    print("\n" + "="*60)
-    print("🔍 Testing GST Forensics Engine")
-    print("="*60)
-    
-    engine = GSTForensicsEngine()
-    
-    # Test data with anomalies
+
+def _sample_input():
     gst_data = [
         GSTData(
-            gstr1_turnover=1000000000,  # 100 Cr
-            gstr3b_turnover=850000000,   # 85 Cr - Tax evasion signal!
-            gstr2a_purchases=600000000,
-            filing_period="FY 2023-24"
+            gstr1_turnover=1_150_000_000,
+            gstr3b_turnover=1_020_000_000,
+            gstr2a_purchases=1_600_000_000,
+            gstr9_annual=1_000_000_000,
+            filing_period="FY 2023-24",
+            confidence_score=0.95,
         )
     ]
-    
     bank_statements = [
         BankStatement(
-            total_receipts=550000000,  # 55 Cr - Cash economy indicator!
-            total_payments=500000000,
-            period="FY 2023-24"
+            total_receipts=700_000_000,
+            total_payments=820_000_000,
+            average_balance=25_000_000,
+            month_end_balance=65_000_000,
+            total_cheques_issued=240,
+            cheque_returns=18,
+            round_cash_withdrawals=32_000_000,
+            salary_credits_count=110,
+            emi_bounce_count=2,
+            period="FY 2023-24",
+            confidence_score=0.9,
         )
     ]
-    
-    flags = engine.analyze(gst_data, bank_statements, financial_revenue=950000000)
-    
-    print(f"\n✅ Analysis Complete: Found {len(flags)} flags")
-    for flag in flags:
-        print(f"\n🚨 {flag.flag_type} ({flag.severity})")
-        print(f"   {flag.description}")
-        print(f"   Evidence: {flag.evidence}")
-    
-    summary = engine.generate_summary(flags)
-    print(f"\n📊 Summary: {summary['message']}")
-    print(f"   Risk Level: {summary['risk_level']}")
-    
-    return len(flags) > 0
-
-def test_research_agent():
-    """Test Research Agent"""
-    print("\n" + "="*60)
-    print("🌐 Testing Research Agent")
-    print("="*60)
-    
-    agent = ResearchAgent()
-    
-    findings = agent.research_company(
-        company_name="Test Industries Ltd",
-        promoter_name="John Doe",
-        sector="Manufacturing"
-    )
-    
-    print(f"\n✅ Research Complete: Found {len(findings)} findings")
-    
-    for finding in findings[:3]:  # Show first 3
-        print(f"\n📰 {finding.category.upper()}: {finding.title}")
-        print(f"   Sentiment: {finding.sentiment}")
-        print(f"   Source: {finding.source}")
-    
-    return len(findings) > 0
-
-def test_recommendation_engine():
-    """Test Recommendation Engine"""
-    print("\n" + "="*60)
-    print("🎯 Testing Recommendation Engine")
-    print("="*60)
-    
-    engine = RecommendationEngine()
-    
-    # Sample financial data
     financial_data = [
         FinancialMetrics(
-            revenue=1200000000,
-            ebitda=180000000,
-            net_profit=90000000,
-            total_debt=450000000,
-            net_worth=350000000,
+            revenue=1_200_000_000,
+            ebitda=180_000_000,
+            total_debt=450_000_000,
+            net_worth=350_000_000,
+            current_ratio=1.5,
             debt_equity_ratio=1.29,
             dscr=1.31,
             interest_coverage=2.5,
-            year="FY 2023-24"
+            reported_capacity_utilization=82.0,
+            year="FY 2023-24",
+            confidence_score=0.92,
         )
     ]
-    
     site_visit = SiteVisitObservation(
         capacity_utilization=40.0,
         equipment_condition="Moderate",
-        free_form_notes="Low capacity utilization observed"
+        free_form_notes="Three out of eight machines are running. Workers look tired.",
     )
-    
-    five_cs, recommendation = engine.generate_recommendation(
-        financial_data=financial_data,
-        gst_flags=[],
-        research_findings=[],
-        site_visit=site_visit,
-        requested_amount=500000000  # 50 Cr
-    )
-    
-    print(f"\n✅ Recommendation Generated")
-    print(f"\n📊 Five Cs Overall Score: {five_cs.overall_score:.1f}/100")
-    print(f"   - Character: {five_cs.character_score:.1f}")
-    print(f"   - Capacity: {five_cs.capacity_score:.1f}")
-    print(f"   - Capital: {five_cs.capital_score:.1f}")
-    print(f"   - Collateral: {five_cs.collateral_score:.1f}")
-    print(f"   - Conditions: {five_cs.conditions_score:.1f}")
-    
-    print(f"\n💰 Credit Decision:")
-    print(f"   Decision: {recommendation.decision}")
-    print(f"   Requested: ₹{recommendation.requested_amount/10000000:.2f} Cr")
-    print(f"   Recommended: ₹{recommendation.recommended_amount/10000000:.2f} Cr")
-    print(f"   Interest Rate: {recommendation.interest_rate:.2f}%")
-    print(f"   Risk Premium: {recommendation.risk_premium:.2f}%")
-    
-    print(f"\n🔗 Reasoning Chain:")
-    for i, step in enumerate(recommendation.reasoning_chain, 1):
-        print(f"   {i}. {step.step}")
-        print(f"      {step.explanation}")
-    
-    return recommendation.decision is not None
+    return gst_data, bank_statements, financial_data, site_visit
 
-def test_complete_workflow():
-    """Test complete end-to-end workflow"""
-    print("\n" + "="*60)
-    print("🚀 Testing Complete Workflow")
-    print("="*60)
-    
-    # Initialize all engines
+
+def test_gst_forensics():
+    print("\n" + "=" * 60)
+    print("Testing GST Forensics")
+    print("=" * 60)
+    engine = GSTForensicsEngine()
+    gst_data, bank_statements, financial_data, _ = _sample_input()
+    flags = engine.analyze(gst_data, bank_statements, financial_data[-1].revenue)
+    print(f"Flags detected: {len(flags)}")
+    for flag in flags:
+        print(f"- {flag.flag_type}: {flag.severity}")
+    return len(flags) >= 2
+
+
+def test_bank_analytics():
+    print("\n" + "=" * 60)
+    print("Testing Bank Statement Deep Analytics")
+    print("=" * 60)
+    engine = BankStatementAnalyticsEngine()
+    gst_data, bank_statements, _, _ = _sample_input()
+    result = engine.analyze(bank_statements, gst_data)
+    print(f"Health score: {result.health_score:.1f}")
+    print(f"Signals: {len(result.signals)}")
+    return result.health_score < 80 and len(result.signals) > 0
+
+
+def test_research_and_regulatory():
+    print("\n" + "=" * 60)
+    print("Testing Research + Regulatory Intelligence")
+    print("=" * 60)
+    agent = ResearchAgent()
+    reg_engine = RegulatoryIntelligenceEngine()
+    findings = agent.research_company(
+        company_name="XYZ Infrastructure Pvt Ltd",
+        promoter_name="Vikram Malhotra",
+        sector="Infrastructure",
+    )
+    assessment = reg_engine.assess(
+        company_profile=CompanyProfile(
+            company_name="XYZ Infrastructure Pvt Ltd",
+            promoter_name="Vikram Malhotra",
+            sector="Infrastructure",
+            listed_entity=False,
+        ),
+        financial_data=_sample_input()[2],
+        research_findings=findings,
+    )
+    print(f"Findings: {len(findings)} | Regulatory risk: {assessment.overall_risk}")
+    return len(findings) > 0 and assessment.overall_risk is not None
+
+
+def test_cibil_parser():
+    print("\n" + "=" * 60)
+    print("Testing CIBIL Parser")
+    print("=" * 60)
+    parser = CIBILParser()
+    snapshot = parser.parse(
+        "CMR Score: 3\nOverdue Amount: 4.2 Cr\nSuit Filed Cases: 2\nMax DPD: 120"
+    )
+    print(
+        f"CMR: {snapshot.cmr_score}, Overdue: {snapshot.overdue_amount}, "
+        f"Suits: {snapshot.suit_filed_count}"
+    )
+    return snapshot.cmr_score == 3 and snapshot.suit_filed_count == 2
+
+
+def test_recommendation_engine():
+    print("\n" + "=" * 60)
+    print("Testing Recommendation Engine (Five Cs + ML)")
+    print("=" * 60)
+    gst_data, bank_statements, financial_data, site_visit = _sample_input()
+
     gst_engine = GSTForensicsEngine()
+    bank_engine = BankStatementAnalyticsEngine()
     research_agent = ResearchAgent()
+    reg_engine = RegulatoryIntelligenceEngine()
+    site_engine = SiteVisitIntelligenceEngine()
+    ml_engine = MLScoringEngine()
     rec_engine = RecommendationEngine()
-    
-    # Prepare data
-    gst_data = [GSTData(
-        gstr1_turnover=1150000000,
-        gstr3b_turnover=1140000000,
-        gstr2a_purchases=680000000,
-        filing_period="FY 2023-24"
-    )]
-    
-    bank_statements = [BankStatement(
-        total_receipts=1100000000,
-        total_payments=950000000,
-        period="FY 2023-24"
-    )]
-    
-    financial_data = [FinancialMetrics(
-        revenue=1200000000,
-        ebitda=180000000,
-        total_debt=450000000,
-        net_worth=350000000,
-        dscr=1.31,
-        interest_coverage=2.5,
-        debt_equity_ratio=1.29,
-        year="FY 2023-24"
-    )]
-    
-    site_visit = SiteVisitObservation(
-        capacity_utilization=40.0,
-        equipment_condition="Moderate"
+
+    gst_flags = gst_engine.analyze(gst_data, bank_statements, financial_data[-1].revenue)
+    bank_result = bank_engine.analyze(bank_statements, gst_data)
+    findings = research_agent.research_company(
+        company_name="Sharma Textiles Pvt Ltd",
+        promoter_name="Rajesh Sharma",
+        sector="Textile",
     )
-    
-    # Run analysis
-    print("\n1️⃣ Running GST Forensics...")
-    gst_flags = gst_engine.analyze(gst_data, bank_statements, 1200000000)
-    print(f"   Found {len(gst_flags)} GST flags")
-    
-    print("\n2️⃣ Running Research Agent...")
-    findings = research_agent.research_company("Sharma Textiles", "Rajesh Sharma", "Textile")
-    print(f"   Found {len(findings)} research findings")
-    
-    print("\n3️⃣ Generating Recommendation...")
+    regulatory = reg_engine.assess(
+        CompanyProfile(
+            company_name="Sharma Textiles Pvt Ltd",
+            promoter_name="Rajesh Sharma",
+            sector="Textile",
+        ),
+        financial_data,
+        findings,
+    )
+    site_insight = site_engine.analyze(
+        "Plant is running, maybe 3 out of 8 machines are on. Workers look tired.",
+        site_visit,
+        financial_data,
+    )
+    cibil = CIBILParser().parse("CMR Score: 6\nSuit Filed Cases: 0\nMax DPD: 15")
+    ml_result = ml_engine.score(
+        financial_data=financial_data,
+        gst_flags=gst_flags,
+        bank_analytics=bank_result,
+        research_findings=findings,
+        regulatory_assessment=regulatory,
+        cibil_snapshot=cibil,
+        site_visit_insight=site_insight,
+    )
+
     five_cs, recommendation = rec_engine.generate_recommendation(
-        financial_data, gst_flags, findings, site_visit, 500000000
+        financial_data=financial_data,
+        gst_flags=gst_flags,
+        research_findings=findings,
+        site_visit=site_visit,
+        requested_amount=500_000_000,
+        bank_analytics=bank_result,
+        ml_scoring=ml_result,
+        regulatory_assessment=regulatory,
+        cibil_snapshot=cibil,
+        site_visit_insight=site_insight,
     )
-    print(f"   Decision: {recommendation.decision}")
-    print(f"   Amount: ₹{recommendation.recommended_amount/10000000:.2f} Cr")
-    print(f"   Rate: {recommendation.interest_rate:.2f}%")
-    
-    print("\n✅ Complete workflow executed successfully!")
-    return True
+    print(f"Five Cs: {five_cs.overall_score:.1f} | ML: {ml_result.score:.1f}")
+    print(
+        f"Decision: {recommendation.decision} | Amount: "
+        f"{recommendation.recommended_amount/10000000:.2f} Cr"
+    )
+    return recommendation.decision is not None and len(recommendation.reasoning_chain) > 0
+
+
+def test_confidence_engine():
+    print("\n" + "=" * 60)
+    print("Testing Confidence Weighting")
+    print("=" * 60)
+    engine = ConfidenceEngine()
+    gst_data, bank_statements, financial_data, site_visit = _sample_input()
+    request = CreditAppraisalRequest(
+        company_profile=CompanyProfile(
+            company_name="Confidence Test Pvt Ltd",
+            promoter_name="Test Promoter",
+            sector="Manufacturing",
+            requested_loan_amount=100_000_000,
+        ),
+        gst_data=gst_data,
+        bank_statements=bank_statements,
+        financial_statements=financial_data,
+        site_visit=site_visit,
+        site_visit_voice_note="Workers look tired; only half machines running.",
+    )
+    findings = ResearchAgent().research_company("Confidence Test Pvt Ltd", "Test Promoter", "Manufacturing")
+    scores = engine.assess(request=request, research_findings=findings)
+    aggregate = engine.aggregate(scores)
+    print(f"Source scores: {len(scores)} | Aggregate: {aggregate:.3f}")
+    return len(scores) >= 5 and aggregate > 0
+
 
 def main():
-    """Run all tests"""
-    print("\n" + "="*60)
-    print("🧪 INTELLI-CREDIT SYSTEM TEST SUITE")
-    print("="*60)
-    
-    results = {
-        "GST Forensics": False,
-        "Research Agent": False,
-        "Recommendation Engine": False,
-        "Complete Workflow": False
+    print("\n" + "=" * 60)
+    print("INTELLI-CREDIT 3.0 SYSTEM TEST SUITE")
+    print("=" * 60)
+
+    tests = {
+        "GST Forensics": test_gst_forensics,
+        "Bank Analytics": test_bank_analytics,
+        "Research + Regulatory": test_research_and_regulatory,
+        "CIBIL Parser": test_cibil_parser,
+        "Recommendation Engine": test_recommendation_engine,
+        "Confidence Engine": test_confidence_engine,
     }
-    
-    try:
-        results["GST Forensics"] = test_gst_forensics()
-    except Exception as e:
-        print(f"\n❌ GST Forensics Test Failed: {e}")
-    
-    try:
-        results["Research Agent"] = test_research_agent()
-    except Exception as e:
-        print(f"\n❌ Research Agent Test Failed: {e}")
-    
-    try:
-        results["Recommendation Engine"] = test_recommendation_engine()
-    except Exception as e:
-        print(f"\n❌ Recommendation Engine Test Failed: {e}")
-    
-    try:
-        results["Complete Workflow"] = test_complete_workflow()
-    except Exception as e:
-        print(f"\n❌ Complete Workflow Test Failed: {e}")
-    
-    # Summary
-    print("\n" + "="*60)
-    print("📊 TEST SUMMARY")
-    print("="*60)
-    
-    for test_name, passed in results.items():
-        status = "✅ PASS" if passed else "❌ FAIL"
-        print(f"{status} - {test_name}")
-    
-    total_passed = sum(results.values())
-    total_tests = len(results)
-    
-    print(f"\n🎯 Overall: {total_passed}/{total_tests} tests passed")
-    
-    if total_passed == total_tests:
-        print("\n🎉 All systems operational! Ready for demo.")
+
+    results = {}
+    for name, test_fn in tests.items():
+        try:
+            results[name] = bool(test_fn())
+        except Exception as exc:
+            print(f"Test failed: {name} -> {exc}")
+            results[name] = False
+
+    print("\n" + "=" * 60)
+    print("TEST SUMMARY")
+    print("=" * 60)
+    for name, passed in results.items():
+        status = "PASS" if passed else "FAIL"
+        print(f"{status} - {name}")
+
+    passed_count = sum(1 for value in results.values() if value)
+    total = len(results)
+    print(f"\nOverall: {passed_count}/{total} tests passed")
+
+    if passed_count == total:
+        print("All systems operational.")
     else:
-        print("\n⚠️ Some tests failed. Please check the errors above.")
+        print("Some tests failed. Review output above.")
+
 
 if __name__ == "__main__":
     main()

@@ -12,6 +12,7 @@ def get_sharma_textiles_data():
             "gstin": "27ABCDE1234F1Z5",
             "pan": "ABCDE1234F",
             "sector": "Textile",
+            "listed_entity": False,
             "incorporation_date": "2010-03-15",
             "promoter_name": "Rajesh Sharma",
             "requested_loan_amount": 500000000  # 50 Cr
@@ -31,6 +32,12 @@ def get_sharma_textiles_data():
                 "total_receipts": 1100000000,  # 110 Cr
                 "total_payments": 950000000,   # 95 Cr
                 "average_balance": 25000000,   # 2.5 Cr
+                "month_end_balance": 60000000, # 6 Cr
+                "total_cheques_issued": 250,
+                "cheque_returns": 7,
+                "round_cash_withdrawals": 5000000,
+                "salary_credits_count": 120,
+                "emi_bounce_count": 1,
                 "period": "FY 2023-24",
                 "confidence_score": 0.95
             }
@@ -46,6 +53,7 @@ def get_sharma_textiles_data():
                 "debt_equity_ratio": 1.29,
                 "dscr": 1.31,
                 "interest_coverage": 2.5,
+                "reported_capacity_utilization": 82.0,
                 "year": "FY 2023-24",
                 "confidence_score": 0.95
             }
@@ -58,7 +66,9 @@ def get_sharma_textiles_data():
             "environmental_compliance": "Compliant",
             "safety_standards": "Adequate",
             "free_form_notes": "MD seemed evasive when asked about the Pune plant. Didn't want to show us the 2nd building. Factory operating at significantly lower capacity than stated in financial projections."
-        }
+        },
+        "site_visit_voice_note": "Plant is running, maybe 3 out of 8 machines are on. Workers look tired.",
+        "cibil_report_text": "CMR Score: 6\nOverdue Amount: 0\nSuit Filed Cases: 0\nMax DPD: 15"
     }
 
 def get_xyz_infrastructure_data():
@@ -70,6 +80,7 @@ def get_xyz_infrastructure_data():
             "gstin": "07XYZAB5678G1Z9",
             "pan": "XYZAB5678G",
             "sector": "Infrastructure",
+            "listed_entity": False,
             "incorporation_date": "2015-06-20",
             "promoter_name": "Vikram Malhotra",
             "requested_loan_amount": 800000000  # 80 Cr
@@ -89,6 +100,12 @@ def get_xyz_infrastructure_data():
                 "total_receipts": 1400000000,  # 140 Cr - Much lower than GST!
                 "total_payments": 1350000000,  # 135 Cr
                 "average_balance": 15000000,   # 1.5 Cr
+                "month_end_balance": 70000000, # 7 Cr
+                "total_cheques_issued": 300,
+                "cheque_returns": 40,
+                "round_cash_withdrawals": 30000000,
+                "salary_credits_count": 90,
+                "emi_bounce_count": 4,
                 "period": "FY 2023-24",
                 "confidence_score": 0.90
             }
@@ -104,6 +121,7 @@ def get_xyz_infrastructure_data():
                 "debt_equity_ratio": 1.5,
                 "dscr": 1.8,
                 "interest_coverage": 3.2,
+                "reported_capacity_utilization": 88.0,
                 "year": "FY 2023-24",
                 "confidence_score": 0.80
             }
@@ -116,7 +134,9 @@ def get_xyz_infrastructure_data():
             "environmental_compliance": "Compliant",
             "safety_standards": "Good",
             "free_form_notes": "Everything appears normal on surface. However, noticed multiple related party transactions in books. Promoter has 6 other companies in same business."
-        }
+        },
+        "site_visit_voice_note": "Operations look normal but there are frequent related-party movements.",
+        "cibil_report_text": "CMR Score: 3\nOverdue Amount: 4.2 Cr\nSuit Filed Cases: 3\nMax DPD: 120"
     }
 
 def get_abc_pharma_data():
@@ -128,6 +148,7 @@ def get_abc_pharma_data():
             "gstin": "27ABCPH9012H1Z3",
             "pan": "ABCPH9012H",
             "sector": "Pharma",
+            "listed_entity": True,
             "incorporation_date": "2008-09-10",
             "promoter_name": "Dr. Suresh Patel",
             "requested_loan_amount": 450000000  # 45 Cr
@@ -147,6 +168,12 @@ def get_abc_pharma_data():
                 "total_receipts": 830000000,  # 83 Cr
                 "total_payments": 720000000,  # 72 Cr
                 "average_balance": 45000000,  # 4.5 Cr
+                "month_end_balance": 52000000,
+                "total_cheques_issued": 180,
+                "cheque_returns": 2,
+                "round_cash_withdrawals": 2000000,
+                "salary_credits_count": 220,
+                "emi_bounce_count": 0,
                 "period": "FY 2023-24",
                 "confidence_score": 0.98
             }
@@ -162,6 +189,7 @@ def get_abc_pharma_data():
                 "debt_equity_ratio": 0.6,
                 "dscr": 2.2,
                 "interest_coverage": 4.5,
+                "reported_capacity_utilization": 86.0,
                 "year": "FY 2023-24",
                 "confidence_score": 0.98
             }
@@ -174,7 +202,9 @@ def get_abc_pharma_data():
             "environmental_compliance": "Fully compliant with all certifications",
             "safety_standards": "Excellent - WHO GMP certified",
             "free_form_notes": "Well-managed facility with strong quality controls. However, company is heavily dependent on exports to US market. Any USFDA import alert would severely impact operations."
-        }
+        },
+        "site_visit_voice_note": "Facility is clean, well maintained, and running near full load.",
+        "cibil_report_text": "CMR Score: 8\nOverdue Amount: 0\nSuit Filed Cases: 0\nMax DPD: 0"
     }
 
 def get_all_demo_cases():

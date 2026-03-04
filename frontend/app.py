@@ -1,407 +1,399 @@
-import streamlit as st
-import requests
 import json
-from datetime import datetime
+from typing import Any, Dict, List
 
-# Page config
+import requests
+import streamlit as st
+
+
+API_BASE_URL = "http://localhost:8000"
+
 st.set_page_config(
-    page_title="Intelli-Credit: AI-Powered Credit Appraisal",
-    page_icon="🏦",
-    layout="wide"
+    page_title="Intelli-Credit 3.0",
+    page_icon="IC",
+    layout="wide",
 )
 
-# Custom CSS
-st.markdown("""
+st.markdown(
+    """
 <style>
-    .main-header {
-        font-size: 2.5rem;
-        font-weight: bold;
-        color: #1f77b4;
-        text-align: center;
-        margin-bottom: 2rem;
-    }
-    .sub-header {
-        font-size: 1.5rem;
-        font-weight: bold;
-        color: #2c3e50;
-        margin-top: 2rem;
-    }
-    .metric-card {
-        background-color: #f0f2f6;
-        padding: 1rem;
-        border-radius: 0.5rem;
-        margin: 0.5rem 0;
-    }
-    .risk-high {
-        color: #e74c3c;
-        font-weight: bold;
-    }
-    .risk-medium {
-        color: #f39c12;
-        font-weight: bold;
-    }
-    .risk-low {
-        color: #27ae60;
-        font-weight: bold;
-    }
+.main-title { font-size: 2.2rem; font-weight: 700; color: #0f172a; margin-bottom: 0.4rem; }
+.subtle { color: #334155; }
+.card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+.risk-high { color: #b91c1c; font-weight: 600; }
+.risk-medium { color: #b45309; font-weight: 600; }
+.risk-low { color: #15803d; font-weight: 600; }
 </style>
-""", unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)
 
-# Title
-st.markdown('<div class="main-header">🏦 Intelli-Credit</div>', unsafe_allow_html=True)
-st.markdown('<p style="text-align: center; font-size: 1.2rem;">AI-Powered Corporate Credit Appraisal System</p>', unsafe_allow_html=True)
+st.markdown('<div class="main-title">Intelli-Credit 3.0</div>', unsafe_allow_html=True)
+st.caption(
+    "Enhanced appraisal stack: GST forensics + deep bank analytics + regulatory intelligence + ML explainability."
+)
 
-# Sidebar
-st.sidebar.title("Navigation")
-page = st.sidebar.radio("Select Module", [
-    "🏠 Home",
-    "📊 Credit Appraisal",
-    "🔍 GST Forensics",
-    "🌐 Research Agent",
-    "📈 Demo Cases"
-])
+page = st.sidebar.radio(
+    "Module",
+    [
+        "Home",
+        "Credit Appraisal",
+        "GST Forensics",
+        "Research Agent",
+        "Blueprint Features",
+    ],
+)
 
-if page == "🏠 Home":
-    st.markdown("## Welcome to Intelli-Credit")
-    
+
+def _format_severity(severity: str) -> str:
+    lower = (severity or "").lower()
+    css = "risk-low"
+    if lower in {"high", "critical"}:
+        css = "risk-high"
+    elif lower == "medium":
+        css = "risk-medium"
+    return f"<span class='{css}'>{severity}</span>"
+
+
+def _api_post(path: str, payload: Any) -> requests.Response:
+    return requests.post(f"{API_BASE_URL}{path}", json=payload, timeout=60)
+
+
+if page == "Home":
     col1, col2, col3 = st.columns(3)
-    
     with col1:
-        st.markdown("### 🎯 Key Features")
-        st.markdown("""
-        - **GST Forensics Engine**: Detect fraud patterns
-        - **Multi-Agent Research**: Comprehensive intelligence
-        - **Five Cs Framework**: Explainable scoring
-        - **Evidence-Based**: Every decision traceable
-        """)
-    
+        st.markdown(
+            """
+<div class="card">
+<h4>Data Ingestor</h4>
+<p class="subtle">GST-bank cross-verification, confidence scoring, multilingual extraction.</p>
+</div>
+""",
+            unsafe_allow_html=True,
+        )
     with col2:
-        st.markdown("### ⚡ Benefits")
-        st.markdown("""
-        - **6 weeks → 6 hours**: 10x faster processing
-        - **Transparent AI**: Glass box, not black box
-        - **Indian Context**: GSTR, MCA, eCourts aware
-        - **RBI Compliant**: Audit trail included
-        """)
-    
+        st.markdown(
+            """
+<div class="card">
+<h4>Research + Regulatory</h4>
+<p class="subtle">Promoter, sector, legal, and compliance intelligence in one stream.</p>
+</div>
+""",
+            unsafe_allow_html=True,
+        )
     with col3:
-        st.markdown("### 📊 Analysis Depth")
-        st.markdown("""
-        - Cross-verify GST vs Bank statements
-        - Web research on promoters & sector
-        - Site visit integration
-        - Stress testing scenarios
-        """)
-    
-    st.markdown("---")
-    st.info("👈 Select a module from the sidebar to begin")
+        st.markdown(
+            """
+<div class="card">
+<h4>Scoring + Explainability</h4>
+<p class="subtle">Five Cs + ML surrogate score with feature-level contributions.</p>
+</div>
+""",
+            unsafe_allow_html=True,
+        )
+    st.info("Use Credit Appraisal to run the full end-to-end flow.")
 
-elif page == "📊 Credit Appraisal":
-    st.markdown("## Complete Credit Appraisal")
-    
-    with st.form("appraisal_form"):
-        st.markdown("### Company Information")
-        col1, col2 = st.columns(2)
-        
+elif page == "Credit Appraisal":
+    st.subheader("Complete Credit Appraisal")
+    with st.form("credit_appraisal_form"):
+        st.markdown("### Company Profile")
+        col1, col2, col3 = st.columns(3)
         with col1:
             company_name = st.text_input("Company Name", "Sharma Textiles Pvt Ltd")
             promoter_name = st.text_input("Promoter Name", "Rajesh Sharma")
-            sector = st.selectbox("Sector", ["Textile", "Manufacturing", "Services", "Infrastructure", "Pharma"])
-        
+            sector = st.selectbox(
+                "Sector",
+                ["Textile", "Manufacturing", "Infrastructure", "Pharma", "NBFC", "Services"],
+            )
         with col2:
-            requested_amount = st.number_input("Requested Loan Amount (₹ Cr)", min_value=1.0, value=50.0, step=1.0)
-            gstin = st.text_input("GSTIN", "29ABCDE1234F1Z5")
+            requested_amount_cr = st.number_input("Requested Loan (INR Cr)", 1.0, 5000.0, 50.0)
+            gstin = st.text_input("GSTIN", "27ABCDE1234F1Z5")
             cin = st.text_input("CIN", "U17110MH2010PTC123456")
-        
-        st.markdown("### Financial Data")
-        col1, col2, col3 = st.columns(3)
-        
-        with col1:
-            revenue = st.number_input("Revenue (₹ Cr)", min_value=0.0, value=120.0, step=1.0)
-            ebitda = st.number_input("EBITDA (₹ Cr)", min_value=0.0, value=18.0, step=1.0)
-        
-        with col2:
-            total_debt = st.number_input("Total Debt (₹ Cr)", min_value=0.0, value=45.0, step=1.0)
-            net_worth = st.number_input("Net Worth (₹ Cr)", min_value=0.0, value=35.0, step=1.0)
-        
         with col3:
-            dscr = st.number_input("DSCR", min_value=0.0, value=1.31, step=0.01)
-            interest_coverage = st.number_input("Interest Coverage", min_value=0.0, value=2.5, step=0.1)
-        
-        st.markdown("### GST & Bank Data")
-        col1, col2 = st.columns(2)
-        
+            listed_entity = st.checkbox("Linked to listed entity", value=False)
+            nic_code = st.text_input("NIC Code (optional)", "")
+            geography = st.text_input("Geography", "Surat")
+
+        st.markdown("### Financial Metrics")
+        col1, col2, col3, col4 = st.columns(4)
         with col1:
-            gstr1_turnover = st.number_input("GSTR-1 Turnover (₹ Cr)", min_value=0.0, value=115.0, step=1.0)
-            gstr3b_turnover = st.number_input("GSTR-3B Turnover (₹ Cr)", min_value=0.0, value=114.0, step=1.0)
-        
+            revenue_cr = st.number_input("Revenue (INR Cr)", 0.0, 100000.0, 120.0)
+            ebitda_cr = st.number_input("EBITDA (INR Cr)", 0.0, 100000.0, 18.0)
         with col2:
-            bank_receipts = st.number_input("Bank Receipts (₹ Cr)", min_value=0.0, value=110.0, step=1.0)
-            bank_payments = st.number_input("Bank Payments (₹ Cr)", min_value=0.0, value=95.0, step=1.0)
-        
-        st.markdown("### Site Visit Observations (Optional)")
-        col1, col2 = st.columns(2)
-        
+            total_debt_cr = st.number_input("Total Debt (INR Cr)", 0.0, 100000.0, 45.0)
+            net_worth_cr = st.number_input("Net Worth (INR Cr)", 0.0, 100000.0, 35.0)
+        with col3:
+            dscr = st.number_input("DSCR", 0.0, 10.0, 1.31, 0.01)
+            interest_coverage = st.number_input("Interest Coverage", 0.0, 20.0, 2.5, 0.1)
+        with col4:
+            current_ratio = st.number_input("Current Ratio", 0.0, 10.0, 1.5, 0.1)
+            reported_capacity_utilization = st.number_input(
+                "Reported Capacity Utilization (%)", 0.0, 100.0, 82.0, 1.0
+            )
+
+        st.markdown("### GST and Bank Inputs")
+        col1, col2, col3 = st.columns(3)
         with col1:
-            capacity_utilization = st.slider("Capacity Utilization (%)", 0, 100, 40)
-            equipment_condition = st.selectbox("Equipment Condition", ["Excellent", "Good", "Moderate", "Poor"])
-        
+            gstr1_cr = st.number_input("GSTR-1 Turnover (INR Cr)", 0.0, 100000.0, 115.0)
+            gstr3b_cr = st.number_input("GSTR-3B Turnover (INR Cr)", 0.0, 100000.0, 114.0)
+            gstr9_cr = st.number_input("GSTR-9 Annual (INR Cr)", 0.0, 100000.0, 114.5)
         with col2:
-            environmental_compliance = st.selectbox("Environmental Compliance", ["Compliant", "Notice visible", "Non-compliant"])
-            free_notes = st.text_area("Additional Notes", "MD seemed evasive about Pune plant operations")
-        
-        submitted = st.form_submit_button("🚀 Generate Credit Appraisal", use_container_width=True)
-        
-        if submitted:
-            with st.spinner("Analyzing... This may take 30-60 seconds"):
-                # Prepare request
-                request_data = {
-                    "company_profile": {
-                        "company_name": company_name,
-                        "promoter_name": promoter_name,
-                        "sector": sector,
-                        "gstin": gstin,
-                        "cin": cin,
-                        "requested_loan_amount": requested_amount * 10000000
-                    },
-                    "gst_data": [{
-                        "gstr1_turnover": gstr1_turnover * 10000000,
-                        "gstr3b_turnover": gstr3b_turnover * 10000000,
-                        "gstr2a_purchases": gstr3b_turnover * 0.6 * 10000000,
-                        "filing_period": "FY 2023-24"
-                    }],
-                    "bank_statements": [{
-                        "total_receipts": bank_receipts * 10000000,
-                        "total_payments": bank_payments * 10000000,
-                        "period": "FY 2023-24"
-                    }],
-                    "financial_statements": [{
-                        "revenue": revenue * 10000000,
-                        "ebitda": ebitda * 10000000,
-                        "total_debt": total_debt * 10000000,
-                        "net_worth": net_worth * 10000000,
-                        "dscr": dscr,
-                        "interest_coverage": interest_coverage,
-                        "debt_equity_ratio": total_debt / net_worth if net_worth > 0 else 0,
-                        "year": "FY 2023-24"
-                    }],
-                    "site_visit": {
-                        "capacity_utilization": capacity_utilization,
-                        "equipment_condition": equipment_condition,
-                        "environmental_compliance": environmental_compliance,
-                        "free_form_notes": free_notes
-                    }
+            gstr2a_cr = st.number_input("GSTR-2A Purchases (INR Cr)", 0.0, 100000.0, 68.0)
+            bank_receipts_cr = st.number_input("Bank Receipts (INR Cr)", 0.0, 100000.0, 110.0)
+            bank_payments_cr = st.number_input("Bank Payments (INR Cr)", 0.0, 100000.0, 95.0)
+        with col3:
+            cheque_issued = st.number_input("Total Cheques Issued", 0, 10000, 250)
+            cheque_returns = st.number_input("Cheque Returns", 0, 10000, 7)
+            month_end_balance_cr = st.number_input("Month-end Balance (INR Cr)", 0.0, 5000.0, 6.0)
+
+        st.markdown("### Site Visit and CIBIL")
+        col1, col2 = st.columns(2)
+        with col1:
+            site_capacity = st.slider("Observed Site Capacity (%)", 0, 100, 40)
+            equipment_condition = st.selectbox(
+                "Equipment Condition",
+                ["Excellent", "Good", "Moderate", "Poor"],
+                index=2,
+            )
+            site_notes = st.text_area(
+                "Site Notes",
+                "Three out of eight machines running. Workers look tired. Old inventory pile in corner.",
+            )
+        with col2:
+            voice_note = st.text_area(
+                "Voice Note Transcript (placeholder for Whisper)",
+                "Plant is running, maybe 3 out of 8 machines are on. Workers look tired.",
+            )
+            cibil_report_text = st.text_area(
+                "CIBIL Report Text (optional)",
+                "CMR Score: 6\nOverdue Amount: 0\nSuit Filed Cases: 0\nMax DPD: 15",
+            )
+
+        submitted = st.form_submit_button("Run Appraisal", use_container_width=True)
+
+    if submitted:
+        payload = {
+            "company_profile": {
+                "company_name": company_name,
+                "promoter_name": promoter_name,
+                "sector": sector,
+                "gstin": gstin,
+                "cin": cin,
+                "nic_code": nic_code or None,
+                "geography": geography or None,
+                "listed_entity": listed_entity,
+                "requested_loan_amount": requested_amount_cr * 10000000,
+            },
+            "gst_data": [
+                {
+                    "gstr1_turnover": gstr1_cr * 10000000,
+                    "gstr3b_turnover": gstr3b_cr * 10000000,
+                    "gstr2a_purchases": gstr2a_cr * 10000000,
+                    "gstr9_annual": gstr9_cr * 10000000,
+                    "filing_period": "FY 2023-24",
+                    "confidence_score": 0.96,
                 }
-                
-                try:
-                    # Call API (assuming it's running on localhost:8000)
-                    response = requests.post("http://localhost:8000/api/appraisal", json=request_data)
-                    
-                    if response.status_code == 200:
-                        result = response.json()
-                        
-                        # Display Results
-                        st.success("✅ Analysis Complete!")
-                        
-                        # Executive Summary
-                        st.markdown("## 📋 Executive Summary")
-                        rec = result['recommendation']
-                        
-                        col1, col2, col3, col4 = st.columns(4)
-                        with col1:
-                            decision_color = "🟢" if rec['decision'] == "APPROVE" else "🔴" if rec['decision'] == "REJECT" else "🟡"
-                            st.metric("Decision", f"{decision_color} {rec['decision']}")
-                        with col2:
-                            st.metric("Recommended Amount", f"₹{rec['recommended_amount']/10000000:.2f} Cr")
-                        with col3:
-                            st.metric("Interest Rate", f"{rec['interest_rate']:.2f}%")
-                        with col4:
-                            st.metric("Confidence Score", f"{rec['confidence_score']*100:.1f}%")
-                        
-                        # Reasoning Chain
-                        st.markdown("## 🔗 Reasoning Chain")
-                        for step in rec['reasoning_chain']:
-                            with st.expander(f"📌 {step['step']}"):
-                                st.markdown(f"**Explanation:** {step['explanation']}")
-                                st.markdown(f"**Evidence:** {step['evidence']}")
-                                st.markdown(f"**Source:** {step['source']}")
-                                st.markdown(f"**Impact:** {step['impact']}")
-                        
-                        # GST Forensics
-                        if result['gst_forensics']:
-                            st.markdown("## 🚨 GST Forensics Flags")
-                            for flag in result['gst_forensics']:
-                                severity_class = f"risk-{flag['severity'].lower()}"
-                                st.markdown(f"<div class='metric-card'><span class='{severity_class}'>{flag['severity']}</span>: <strong>{flag['flag_type']}</strong><br>{flag['description']}<br><em>Source: {flag['source']}</em></div>", unsafe_allow_html=True)
-                        
-                        # Five Cs Score
-                        st.markdown("## 📊 Five Cs Assessment")
-                        five_cs = result['five_cs_score']
-                        col1, col2, col3, col4, col5 = st.columns(5)
-                        
-                        with col1:
-                            st.metric("Character", f"{five_cs['character_score']:.0f}/100")
-                        with col2:
-                            st.metric("Capacity", f"{five_cs['capacity_score']:.0f}/100")
-                        with col3:
-                            st.metric("Capital", f"{five_cs['capital_score']:.0f}/100")
-                        with col4:
-                            st.metric("Collateral", f"{five_cs['collateral_score']:.0f}/100")
-                        with col5:
-                            st.metric("Conditions", f"{five_cs['conditions_score']:.0f}/100")
-                        
-                        st.progress(five_cs['overall_score'] / 100)
-                        st.markdown(f"**Overall Score: {five_cs['overall_score']:.1f}/100**")
-                        
-                        # Risks & Strengths
-                        col1, col2 = st.columns(2)
-                        with col1:
-                            st.markdown("### ⚠️ Top Risks")
-                            for risk in rec['top_risks']:
-                                st.markdown(f"- {risk}")
-                        
-                        with col2:
-                            st.markdown("### ✅ Top Strengths")
-                            for strength in rec['top_strengths']:
-                                st.markdown(f"- {strength}")
-                        
-                        # Conditions
-                        st.markdown("### 📝 Key Conditions")
-                        for condition in rec['key_conditions']:
-                            st.markdown(f"- {condition}")
-                    
-                    else:
-                        st.error(f"API Error: {response.status_code}")
-                
-                except requests.exceptions.ConnectionError:
-                    st.error("⚠️ Cannot connect to backend API. Please ensure the FastAPI server is running on http://localhost:8000")
-                    st.info("Run: `python backend/main.py` in a separate terminal")
+            ],
+            "bank_statements": [
+                {
+                    "total_receipts": bank_receipts_cr * 10000000,
+                    "total_payments": bank_payments_cr * 10000000,
+                    "average_balance": (month_end_balance_cr * 0.6) * 10000000,
+                    "month_end_balance": month_end_balance_cr * 10000000,
+                    "total_cheques_issued": cheque_issued,
+                    "cheque_returns": cheque_returns,
+                    "period": "FY 2023-24",
+                    "salary_credits_count": 120,
+                    "emi_bounce_count": 1,
+                    "round_cash_withdrawals": 0.5 * 10000000,
+                    "confidence_score": 0.90,
+                }
+            ],
+            "financial_statements": [
+                {
+                    "revenue": revenue_cr * 10000000,
+                    "ebitda": ebitda_cr * 10000000,
+                    "total_debt": total_debt_cr * 10000000,
+                    "net_worth": net_worth_cr * 10000000,
+                    "current_ratio": current_ratio,
+                    "debt_equity_ratio": (total_debt_cr / net_worth_cr) if net_worth_cr > 0 else 0,
+                    "dscr": dscr,
+                    "interest_coverage": interest_coverage,
+                    "reported_capacity_utilization": reported_capacity_utilization,
+                    "year": "FY 2023-24",
+                    "confidence_score": 0.92,
+                }
+            ],
+            "site_visit": {
+                "capacity_utilization": site_capacity,
+                "equipment_condition": equipment_condition,
+                "free_form_notes": site_notes,
+            },
+            "site_visit_voice_note": voice_note,
+            "cibil_report_text": cibil_report_text or None,
+        }
 
-elif page == "🔍 GST Forensics":
-    st.markdown("## GST Forensics Engine")
-    st.info("🎯 The KILLER FEATURE: Cross-verification of GST data with bank statements")
-    
-    st.markdown("### Input Data")
-    col1, col2 = st.columns(2)
-    
-    with col1:
-        st.markdown("#### GST Data")
-        gstr1 = st.number_input("GSTR-1 Turnover (₹ Cr)", value=100.0)
-        gstr3b = st.number_input("GSTR-3B Turnover (₹ Cr)", value=85.0)
-        gstr2a = st.number_input("GSTR-2A Purchases (₹ Cr)", value=60.0)
-    
-    with col2:
-        st.markdown("#### Bank Statement")
-        bank_receipts = st.number_input("Total Bank Receipts (₹ Cr)", value=55.0)
-        bank_payments = st.number_input("Total Bank Payments (₹ Cr)", value=50.0)
-    
-    if st.button("🔍 Analyze GST Data", use_container_width=True):
-        st.markdown("### 🚨 Analysis Results")
-        
-        # Calculate variances
-        gst_bank_variance = ((gstr1 - bank_receipts) / gstr1 * 100) if gstr1 > 0 else 0
-        tax_evasion_variance = ((gstr1 - gstr3b) / gstr3b * 100) if gstr3b > 0 else 0
-        
-        if gst_bank_variance > 40:
-            st.error(f"🚨 CASH_ECONOMY_INDICATOR: Bank receipts are {gst_bank_variance:.1f}% lower than GST turnover")
-            st.markdown(f"**Evidence:** GST Turnover: ₹{gstr1:.2f} Cr, Bank Receipts: ₹{bank_receipts:.2f} Cr")
-            st.markdown("**Impact:** Indicates significant cash transactions or revenue inflation")
-        
-        if tax_evasion_variance > 15:
-            st.error(f"🚨 TAX_EVASION_SIGNAL: GSTR-1 exceeds GSTR-3B by {tax_evasion_variance:.1f}%")
-            st.markdown(f"**Evidence:** GSTR-1: ₹{gstr1:.2f} Cr, GSTR-3B: ₹{gstr3b:.2f} Cr")
-            st.markdown("**Impact:** Strong indicator of tax evasion - declaring sales but not paying tax")
-        
-        if gst_bank_variance <= 20 and tax_evasion_variance <= 10:
-            st.success("✅ No significant GST anomalies detected. Clean compliance record.")
+        try:
+            with st.spinner("Running full appraisal pipeline..."):
+                response = _api_post("/api/appraisal", payload)
+            if response.status_code != 200:
+                st.error(f"API error: {response.status_code} - {response.text}")
+            else:
+                result = response.json()
+                rec = result["recommendation"]
+                st.success("Appraisal complete.")
 
-elif page == "🌐 Research Agent":
-    st.markdown("## Research Agent")
-    st.info("Multi-agent system for comprehensive secondary research")
-    
-    company_name = st.text_input("Company Name", "ABC Industries")
-    promoter_name = st.text_input("Promoter Name (Optional)", "")
-    sector = st.text_input("Sector (Optional)", "Manufacturing")
-    
-    if st.button("🔍 Start Research", use_container_width=True):
-        with st.spinner("Researching... Querying multiple sources"):
-            st.markdown("### 📰 Research Findings")
-            
-            # Mock findings for demo
-            st.markdown("#### Promoter Intelligence")
-            st.success("✅ No adverse findings in public records")
-            
-            st.markdown("#### Company Intelligence")
-            st.info("📰 Recent news: Company announced capacity expansion plans")
-            
-            st.markdown("#### Sector Intelligence")
-            st.warning("⚠️ Sector facing moderate headwinds due to raw material price increases")
-            
-            st.markdown("#### Legal Intelligence")
-            st.success("✅ No pending litigation found in eCourts database")
+                col1, col2, col3, col4 = st.columns(4)
+                with col1:
+                    st.metric("Decision", rec["decision"])
+                with col2:
+                    st.metric("Recommended Amount", f"INR {rec['recommended_amount']/10000000:.2f} Cr")
+                with col3:
+                    st.metric("Interest Rate", f"{rec['interest_rate']:.2f}%")
+                with col4:
+                    st.metric("Confidence", f"{result['confidence_score']*100:.1f}%")
 
-elif page == "📈 Demo Cases":
-    st.markdown("## Demo Cases")
-    
-    case = st.selectbox("Select Demo Case", [
-        "Case 1: Sharma Textiles - APPROVE with conditions",
-        "Case 2: XYZ Infrastructure - REJECT",
-        "Case 3: ABC Pharma - APPROVE at premium"
-    ])
-    
-    if "Sharma Textiles" in case:
-        st.markdown("### 🟢 Sharma Textiles Pvt Ltd - APPROVE")
-        st.markdown("""
-        **Requested:** ₹50 Cr  
-        **Recommended:** ₹32 Cr @ 11.5%
-        
-        **Key Findings:**
-        - ✅ Strong GST compliance (top 15% in sector)
-        - ⚠️ Site visit shows 40% capacity utilization
-        - ⚠️ DSCR at ₹50 Cr would be 0.87x (below threshold)
-        - ✅ At ₹32 Cr, projected DSCR = 1.31x
-        
-        **Reasoning:**
-        Capacity utilization limits debt-servicing upside. Recommend lower amount with quarterly monitoring.
-        """)
-    
-    elif "XYZ Infrastructure" in case:
-        st.markdown("### 🔴 XYZ Infrastructure - REJECT")
-        st.markdown("""
-        **Requested:** ₹80 Cr  
-        **Recommended:** REJECT
-        
-        **Key Findings:**
-        - ❌ Promoter's other company has ₹80 Cr NPA at SBI
-        - ❌ Circular trading pattern detected in GST cross-verification
-        - ❌ Network graph shows 6 related entities with cross-guarantees
-        - ⚠️ Perfect financials on paper but hidden risks
-        
-        **Reasoning:**
-        "Strong GST flows are HIDING the risk, not revealing it"
-        """)
-    
-    else:
-        st.markdown("### 🟡 ABC Pharma - APPROVE at Premium")
-        st.markdown("""
-        **Requested:** ₹45 Cr  
-        **Recommended:** ₹45 Cr @ 10.5% (+150 bps)
-        
-        **Key Findings:**
-        - ✅ Solid financial performance
-        - ⚠️ Sector facing new regulatory headwinds
-        - ⚠️ Stress test shows vulnerability to USFDA import alerts
-        - ✅ Strong management and compliance record
-        
-        **Reasoning:**
-        Approve with premium pricing to account for sector-specific risks. Quarterly covenant review mandatory.
-        """)
+                st.markdown("### Five Cs and ML")
+                cols = st.columns(6)
+                five = result["five_cs_score"]
+                cols[0].metric("Character", f"{five['character_score']:.1f}")
+                cols[1].metric("Capacity", f"{five['capacity_score']:.1f}")
+                cols[2].metric("Capital", f"{five['capital_score']:.1f}")
+                cols[3].metric("Collateral", f"{five['collateral_score']:.1f}")
+                cols[4].metric("Conditions", f"{five['conditions_score']:.1f}")
+                ml_score = result.get("ml_scoring", {}).get("score", 0.0)
+                cols[5].metric("ML Score", f"{ml_score:.1f}")
 
-# Footer
-st.markdown("---")
-st.markdown("""
-<div style='text-align: center; color: #7f8c8d;'>
-    <p><strong>Intelli-Credit</strong> | Transforming 6-week credit appraisal into 6-hour AI-augmented process</p>
-    <p>Built with transparency, Indian-regulatory compliance, and evidence chain for every recommendation</p>
-</div>
-""", unsafe_allow_html=True)
+                if result.get("ml_scoring", {}).get("top_feature_contributions"):
+                    st.markdown("#### Top Feature Contributions")
+                    st.table(result["ml_scoring"]["top_feature_contributions"])
+
+                st.markdown("### GST Forensics")
+                if result["gst_forensics"]:
+                    for flag in result["gst_forensics"]:
+                        st.markdown(
+                            f"<div class='card'>{_format_severity(flag['severity'])} "
+                            f"<b>{flag['flag_type']}</b><br/>{flag['description']}<br/>"
+                            f"<small>{flag['source']}</small></div>",
+                            unsafe_allow_html=True,
+                        )
+                else:
+                    st.success("No significant GST flags.")
+
+                st.markdown("### Bank Statement Deep Analytics")
+                bank = result["bank_analytics"]
+                cols = st.columns(4)
+                cols[0].metric("Health Score", f"{bank['health_score']:.1f}")
+                cols[1].metric("Inward/Outward", f"{bank['inward_outward_ratio']:.2f}")
+                cols[2].metric("Cheque Return Rate", f"{bank['cheque_return_rate']*100:.2f}%")
+                cols[3].metric("Month-end Spike", f"{bank['month_end_spike_ratio']:.2f}x")
+                st.caption(bank["narrative"])
+                if bank["signals"]:
+                    st.table(bank["signals"])
+
+                st.markdown("### Regulatory Assessment")
+                reg = result["regulatory_assessment"]
+                st.write(f"Overall risk: **{reg['overall_risk']}**")
+                st.caption(reg["summary"])
+                st.table(reg["checks"])
+
+                if result.get("site_visit_insight"):
+                    st.markdown("### Site Visit Insight")
+                    st.json(result["site_visit_insight"])
+
+                if result.get("cibil_snapshot"):
+                    st.markdown("### CIBIL Snapshot")
+                    st.json(result["cibil_snapshot"])
+
+                st.markdown("### Source Confidence")
+                st.table(result["source_confidence"])
+
+                st.markdown("### Reasoning Chain")
+                for step in rec["reasoning_chain"]:
+                    with st.expander(step["step"]):
+                        st.write(step["explanation"])
+                        st.caption(f"Evidence: {step['evidence']}")
+                        st.caption(f"Source: {step['source']} | Impact: {step['impact']}")
+
+                st.markdown("### Key Conditions")
+                for condition in rec["key_conditions"]:
+                    st.write(f"- {condition}")
+
+                st.markdown("### Raw Response")
+                st.code(json.dumps(result, indent=2), language="json")
+        except requests.exceptions.ConnectionError:
+            st.error("Cannot connect to backend API at http://localhost:8000.")
+            st.info("Run backend: `cd backend && python main.py`")
+
+elif page == "GST Forensics":
+    st.subheader("Standalone GST Forensics")
+    c1, c2 = st.columns(2)
+    with c1:
+        gstr1 = st.number_input("GSTR-1 (INR Cr)", 0.0, 100000.0, 100.0)
+        gstr3b = st.number_input("GSTR-3B (INR Cr)", 0.0, 100000.0, 85.0)
+        gstr2a = st.number_input("GSTR-2A (INR Cr)", 0.0, 100000.0, 135.0)
+    with c2:
+        bank_receipts = st.number_input("Bank Receipts (INR Cr)", 0.0, 100000.0, 55.0)
+        bank_payments = st.number_input("Bank Payments (INR Cr)", 0.0, 100000.0, 50.0)
+
+    if st.button("Analyze GST", use_container_width=True):
+        payload = {
+            "gst_data": [
+                {
+                    "gstr1_turnover": gstr1 * 10000000,
+                    "gstr3b_turnover": gstr3b * 10000000,
+                    "gstr2a_purchases": gstr2a * 10000000,
+                    "gstr9_annual": gstr1 * 10000000,
+                    "filing_period": "FY 2023-24",
+                }
+            ],
+            "bank_statements": [
+                {
+                    "total_receipts": bank_receipts * 10000000,
+                    "total_payments": bank_payments * 10000000,
+                    "period": "FY 2023-24",
+                }
+            ],
+        }
+        response = _api_post("/api/gst/forensics", payload)
+        if response.status_code != 200:
+            st.error(response.text)
+        else:
+            data = response.json()
+            st.json(data)
+
+elif page == "Research Agent":
+    st.subheader("Standalone Research")
+    company = st.text_input("Company", "XYZ Infrastructure Pvt Ltd")
+    promoter = st.text_input("Promoter", "Vikram Malhotra")
+    sector = st.text_input("Sector", "Infrastructure")
+    if st.button("Run Research", use_container_width=True):
+        try:
+            response = requests.post(
+                f"{API_BASE_URL}/api/research",
+                params={"company_name": company, "promoter_name": promoter, "sector": sector},
+                timeout=45,
+            )
+            if response.status_code != 200:
+                st.error(response.text)
+            else:
+                data = response.json()
+                st.write(data["summary"])
+                st.table(data["findings"])
+                st.table(data["timeline"])
+        except requests.exceptions.ConnectionError:
+            st.error("Backend API not reachable.")
+
+elif page == "Blueprint Features":
+    st.subheader("Enhanced Blueprint Coverage")
+    checklist: List[Dict[str, str]] = [
+        {"feature": "Deep GST cross-verification", "status": "Implemented"},
+        {"feature": "Bank statement deep analytics", "status": "Implemented"},
+        {"feature": "Regulatory intelligence checks", "status": "Implemented"},
+        {"feature": "Confidence-weighted evidence", "status": "Implemented"},
+        {"feature": "CIBIL parser integration", "status": "Implemented"},
+        {"feature": "Voice-to-insight site visit parsing", "status": "Implemented (transcript path)"},
+        {"feature": "ML score + feature contributions", "status": "Implemented (surrogate model)"},
+        {"feature": "Multilingual document detection", "status": "Implemented"},
+        {"feature": "Databricks medallion architecture docs", "status": "Added in project docs"},
+    ]
+    st.table(checklist)

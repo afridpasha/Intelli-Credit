@@ -586,3 +586,59 @@ MIT License
 **Built for Vivriti Capital IIT Hyderabad Hackathon**
 
 *Transforming credit appraisal from art to science, from weeks to hours, from gut feel to evidence-based decisions.*
+
+---
+
+## Intelli-Credit 3.0 Enhancement Snapshot (March 2026)
+
+The implementation now includes the major blueprint upgrades in the existing FastAPI + Streamlit stack:
+
+- **Deep Bank Statement Intelligence** (`backend/bank_statement_analytics.py`)
+  - Inward/outward cash-flow quality
+  - Cheque return rate signals
+  - Month-end spike (window-dressing proxy)
+  - EMI bounce and round-cash withdrawal alerts
+
+- **Regulatory Intelligence Engine** (`backend/regulatory_intelligence.py`)
+  - RBI sector screening
+  - SEBI disclosure applicability check
+  - IBC/SARFAESI exposure checks
+  - PMLA/FEMA and Companies Act Section 185/186 checks
+
+- **Confidence-Weighted Evidence System** (`backend/confidence_engine.py`)
+  - Source-level confidence bands (HIGH/MEDIUM/LOW)
+  - Aggregate confidence score in appraisal response
+
+- **CIBIL Commercial Parser** (`backend/cibil_parser.py`)
+  - CMR score, overdue amount, suit-filed counts, max DPD parsing
+  - Integrated into CHARACTER scoring and recommendation
+
+- **Voice-to-Insight Site Visit Module** (`backend/site_visit_intelligence.py`)
+  - Transcript-to-structured extraction (capacity, workforce, inventory)
+  - Conflict detection against reported utilization assumptions
+
+- **ML Score + Explainability Payload** (`backend/ml_scorer.py`)
+  - Surrogate LightGBM/XGBoost-style scoring output
+  - SHAP-like top feature contributions in API response
+
+- **Document Intelligence Enhancements** (`backend/document_parser.py`)
+  - Language detection fallback for Indic scripts
+  - OCR quality score heuristic
+  - CIBIL extraction support for uploaded PDFs
+
+### New API Endpoints
+
+- `POST /api/bank/analytics`
+- `POST /api/regulatory/check`
+- `POST /api/site-visit/insight`
+
+### Updated Core Appraisal Response
+
+`/api/appraisal` now returns additional sections:
+
+- `bank_analytics`
+- `regulatory_assessment`
+- `cibil_snapshot`
+- `site_visit_insight`
+- `ml_scoring`
+- `source_confidence`
