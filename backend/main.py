@@ -5,7 +5,7 @@ import sys
 from datetime import datetime
 from typing import List, Optional
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -18,8 +18,12 @@ from cibil_parser import CIBILParser
 from confidence_engine import ConfidenceEngine
 from document_parser import DocumentParser
 from gst_forensics import GSTForensicsEngine
+from ingestor_agent import IngestorAgent
 from ml_scorer import MLScoringEngine
 from models import (
+    Agent2ResearchState,
+    Agent1IngestionRequest,
+    Agent1IngestionResponse,
     BankAnalyticsResult,
     BankStatement,
     CompanyProfile,
@@ -52,6 +56,7 @@ research_agent = ResearchAgent()
 regulatory_engine = RegulatoryIntelligenceEngine()
 recommendation_engine = RecommendationEngine()
 document_parser = DocumentParser()
+ingestor_agent = IngestorAgent()
 site_visit_engine = SiteVisitIntelligenceEngine()
 cibil_parser = CIBILParser()
 confidence_engine = ConfidenceEngine()
@@ -70,6 +75,15 @@ class SiteVisitInsightRequest(BaseModel):
     financial_statements: List[FinancialMetrics] = Field(default_factory=list)
 
 
+class Agent2ResearchRequest(BaseModel):
+    company_name: str
+    promoter_name: Optional[str] = None
+    sector: Optional[str] = None
+    nic_code: Optional[str] = None
+    listed_entity: bool = False
+    include_regulatory: bool = True
+
+
 @app.get("/")
 def read_root():
     return {
@@ -82,6 +96,58 @@ def read_root():
 @app.get("/health")
 def health_check():
     return {"status": "healthy", "timestamp": datetime.now().isoformat()}
+
+
+@app.post("/api/agent1/ingest", response_model=Agent1IngestionResponse)
+async def run_agent1_ingestion(request: Agent1IngestionRequest):
+    """
+    Agent 1 complete ingestion pipeline:
+    document parsing, GST forensics, bank intelligence, financial intelligence,
+    legal scanner, CIBIL integration, site-visit ingestion, and Databricks Silver persistence.
+    """
+    try:
+        return ingestor_agent.run(request)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
+
+@app.post("/api/agent1/site-visit/multimodal")
+async def process_site_visit_multimodal(
+    audio_file: UploadFile = File(...),
+    image_file: Optional[UploadFile] = File(None),
+    notes: str = Form(""),
+):
+    """
+    Live multimodal processing endpoint:
+    audio -> Whisper transcription, image -> GPT-4o vision, structured extraction.
+    """
+    try:
+        os.makedirs("./data/uploads", exist_ok=True)
+        audio_path = os.path.join("./data/uploads", f"audio_{uuid.uuid4().hex}_{audio_file.filename}")
+        with open(audio_path, "wb") as output:
+            output.write(await audio_file.read())
+
+        image_path = None
+        if image_file:
+            image_path = os.path.join("./data/uploads", f"img_{uuid.uuid4().hex}_{image_file.filename}")
+            with open(image_path, "wb") as output:
+                output.write(await image_file.read())
+
+        insight = site_visit_engine.analyze_multimodal(
+            audio_file_path=audio_path,
+            image_file_path=image_path,
+            financial_data=[],
+            site_visit=None,
+            additional_notes=notes,
+        )
+        return {
+            "status": "success",
+            "insight": insight,
+            "audio_file": audio_file.filename,
+            "image_file": image_file.filename if image_file else None,
+        }
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
 
 
 @app.post("/api/appraisal", response_model=CreditAppraisalResponse)
@@ -108,12 +174,15 @@ async def create_credit_appraisal(request: CreditAppraisalRequest):
             bank_statements=bank_data,
             gst_data=gst_data,
         )
-        research_findings = research_agent.research_company(
+        agent2_research = research_agent.run_agent2(
             company_name=request.company_profile.company_name,
             promoter_name=request.company_profile.promoter_name,
             sector=request.company_profile.sector,
+            nic_code=request.company_profile.nic_code,
+            listed_entity=request.company_profile.listed_entity,
             include_regulatory=True,
         )
+        research_findings = agent2_research.findings
         regulatory_assessment = regulatory_engine.assess(
             company_profile=request.company_profile,
             financial_data=financial_data,
@@ -182,6 +251,7 @@ async def create_credit_appraisal(request: CreditAppraisalRequest):
             gst_forensics=gst_flags,
             bank_analytics=bank_analytics,
             research_findings=research_findings,
+            agent2_research=agent2_research,
             regulatory_assessment=regulatory_assessment,
             cibil_snapshot=cibil_snapshot,
             site_visit_insight=site_visit_insight,
@@ -229,6 +299,9 @@ async def upload_document(file: UploadFile = File(...)):
                 "language": parsed_data.get("language", "unknown"),
                 "ocr_quality_score": parsed_data.get("ocr_quality_score", 0.0),
                 "page_count": parsed_data.get("page_count", 0),
+                "ocr_engine": parsed_data.get("ocr_engine", "native"),
+                "provider_trace": parsed_data.get("provider_trace", []),
+                "warnings": parsed_data.get("warnings", []),
             },
         }
 
@@ -257,12 +330,24 @@ async def research_company(
     company_name: str,
     promoter_name: Optional[str] = None,
     sector: Optional[str] = None,
+    nic_code: Optional[str] = None,
+    listed_entity: bool = False,
+    include_regulatory: bool = True,
 ):
     """Standalone research endpoint."""
     try:
-        findings = research_agent.research_company(company_name, promoter_name, sector)
+        state = research_agent.run_agent2(
+            company_name=company_name,
+            promoter_name=promoter_name,
+            sector=sector,
+            nic_code=nic_code,
+            listed_entity=listed_entity,
+            include_regulatory=include_regulatory,
+        )
+        findings = state.findings
         timeline = research_agent.generate_sentiment_timeline(findings)
         return {
+            "agent2_research": state,
             "findings": findings,
             "timeline": timeline,
             "summary": {
@@ -271,6 +356,22 @@ async def research_company(
                 "positive_count": len([item for item in findings if item.sentiment == "positive"]),
             },
         }
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
+
+@app.post("/api/agent2/research", response_model=Agent2ResearchState)
+async def run_agent2_research(request: Agent2ResearchRequest):
+    """Dedicated Agent 2 endpoint returning structured shared-state output."""
+    try:
+        return research_agent.run_agent2(
+            company_name=request.company_name,
+            promoter_name=request.promoter_name,
+            sector=request.sector,
+            nic_code=request.nic_code,
+            listed_entity=request.listed_entity,
+            include_regulatory=request.include_regulatory,
+        )
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc))
 
@@ -315,5 +416,53 @@ async def analyze_site_visit(request: SiteVisitInsightRequest):
 
 if __name__ == "__main__":
     import uvicorn
-
+    import threading
+    import time
+    import webbrowser
+    from pathlib import Path
+    
+    def start_flask():
+        """Start Flask frontend in background thread"""
+        # Add parent directory to path
+        project_root = Path(__file__).parent.parent
+        
+        # Change working directory to Flask app directory
+        flask_dir = project_root / "frontend"
+        os.chdir(flask_dir)
+        
+        # Import and run Flask app
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("flask_app", project_root / "frontend" / "app.py")
+        flask_module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(flask_module)
+        flask_module.app.run(host="0.0.0.0", port=5000, debug=False, use_reloader=False)
+    
+    print("=" * 60)
+    print("🏦 INTELLI-CREDIT - AI-Powered Credit Appraisal")
+    print("=" * 60)
+    print("🚀 Starting FastAPI Backend on http://localhost:8000...")
+    print("🎨 Starting Flask Frontend on http://localhost:5000...")
+    print("=" * 60)
+    print()
+    
+    # Start Flask in background thread
+    flask_thread = threading.Thread(target=start_flask, daemon=True)
+    flask_thread.start()
+    
+    # Wait for Flask to initialize
+    time.sleep(2)
+    
+    print("✅ Flask UI started successfully!")
+    print("✅ Starting FastAPI Backend...")
+    print("\n📱 Access the application at: http://localhost:5000")
+    print("📡 API Documentation at: http://localhost:8000/docs")
+    print("\nPress CTRL+C to stop both servers\n")
+    
+    # Open browser automatically
+    try:
+        webbrowser.open('http://localhost:5000')
+    except:
+        pass
+    
+    # Start FastAPI (blocking)
     uvicorn.run(app, host="0.0.0.0", port=8000)

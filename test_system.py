@@ -12,8 +12,10 @@ from bank_statement_analytics import BankStatementAnalyticsEngine
 from cibil_parser import CIBILParser
 from confidence_engine import ConfidenceEngine
 from gst_forensics import GSTForensicsEngine
+from ingestor_agent import IngestorAgent
 from ml_scorer import MLScoringEngine
 from models import (
+    Agent1IngestionRequest,
     BankStatement,
     CompanyProfile,
     CreditAppraisalRequest,
@@ -233,6 +235,47 @@ def test_confidence_engine():
     return len(scores) >= 5 and aggregate > 0
 
 
+def test_agent1_ingestor():
+    print("\n" + "=" * 60)
+    print("Testing Agent 1 Ingestor Pipeline")
+    print("=" * 60)
+    gst_data, bank_statements, financial_data, site_visit = _sample_input()
+    agent = IngestorAgent()
+
+    request = Agent1IngestionRequest(
+        company_profile=CompanyProfile(
+            company_name="Sharma Textiles Pvt Ltd",
+            promoter_name="Rajesh Sharma",
+            gstin="27ABCDE1234F1Z5",
+            cin="U17110MH2010PTC123456",
+            pan="ABCDE1234F",
+            sector="Textile",
+            requested_loan_amount=500_000_000,
+        ),
+        gst_data=gst_data,
+        bank_statements=bank_statements,
+        financial_statements=financial_data,
+        site_visit=site_visit,
+        site_visit_voice_note="Plant is running; 3 out of 8 machines are active.",
+        cibil_report_text="CMR Score: 6\nSuit Filed Cases: 0\nMax DPD: 15",
+        uploaded_documents=[],
+        use_live_gst=False,
+        use_live_cibil=False,
+        use_live_mca=False,
+        use_live_ecourts=False,
+        persist_to_databricks=False,
+    )
+
+    result = agent.run(request)
+    print(f"Application ID: {result.application_id}")
+    print(f"GST flags: {len(result.gst_forensics)} | Warnings: {len(result.warnings)}")
+    return (
+        bool(result.application_id)
+        and result.bank_analytics is not None
+        and result.financial_intelligence is not None
+    )
+
+
 def main():
     print("\n" + "=" * 60)
     print("INTELLI-CREDIT 3.0 SYSTEM TEST SUITE")
@@ -245,6 +288,7 @@ def main():
         "CIBIL Parser": test_cibil_parser,
         "Recommendation Engine": test_recommendation_engine,
         "Confidence Engine": test_confidence_engine,
+        "Agent 1 Ingestor": test_agent1_ingestor,
     }
 
     results = {}

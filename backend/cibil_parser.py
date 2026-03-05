@@ -1,6 +1,7 @@
 import re
 from typing import Optional
 
+from external_connectors import CIBILLiveConnector, LiveConnectorError
 from models import CIBILSnapshot
 
 
@@ -69,6 +70,35 @@ class CIBILParser:
             max_days_past_due=dpd or 0,
             confidence_score=confidence,
         )
+
+    def fetch_live_snapshot(self, company_name: str, pan: Optional[str] = None) -> CIBILSnapshot:
+        connector = CIBILLiveConnector()
+        if not connector.is_configured():
+            raise LiveConnectorError(
+                "Live CIBIL connector is not configured. Set CIBIL_API_BASE_URL and CIBIL_API_KEY."
+            )
+        payload = connector.fetch_report(company_name=company_name, pan=pan)
+
+        # If provider already returns structured fields, map directly.
+        score = payload.get("cmr_score") or payload.get("cibil_rank")
+        overdue = payload.get("overdue_amount") or payload.get("outstanding_overdue")
+        suit_count = payload.get("suit_filed_count") or payload.get("legal_case_count")
+        write_off = payload.get("write_off_amount")
+        dpd = payload.get("max_days_past_due") or payload.get("max_dpd")
+
+        if any(value is not None for value in [score, overdue, suit_count, write_off, dpd]):
+            return CIBILSnapshot(
+                cmr_score=int(score) if score is not None else None,
+                overdue_amount=float(overdue or 0.0),
+                suit_filed_count=int(suit_count or 0),
+                write_off_amount=float(write_off or 0.0),
+                max_days_past_due=int(dpd or 0),
+                confidence_score=0.95,
+            )
+
+        # Fallback: parse text blob from provider payload.
+        report_text = str(payload.get("report_text") or payload.get("raw_text") or "")
+        return self.parse(report_text)
 
     def _extract_int(self, text: str, patterns: list[str]) -> Optional[int]:
         for pattern in patterns:

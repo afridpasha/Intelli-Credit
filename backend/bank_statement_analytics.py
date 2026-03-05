@@ -28,6 +28,8 @@ class BankStatementAnalyticsEngine:
             "round_cash_high": 0.15,
             "gst_bank_gap_medium": 0.20,
             "gst_bank_gap_high": 0.30,
+            "nach_dependency_medium": 0.15,
+            "nach_dependency_high": 0.30,
         }
 
     def analyze(
@@ -72,6 +74,11 @@ class BankStatementAnalyticsEngine:
         round_cash_ratio = round_cash_total / total_receipts if total_receipts > 0 else 0.0
 
         total_emi_bounces = sum(max(0, b.emi_bounce_count) for b in bank_statements)
+        total_nach_mandates = sum(max(0, b.nach_mandate_count) for b in bank_statements)
+        total_transactions = sum(max(0, b.transaction_count) for b in bank_statements)
+        nach_dependency_ratio = (
+            total_nach_mandates / total_transactions if total_transactions > 0 else 0.0
+        )
 
         signals: List[BankAnalyticsSignal] = []
 
@@ -176,6 +183,28 @@ class BankStatementAnalyticsEngine:
                 )
             )
 
+        # NACH dependency.
+        if nach_dependency_ratio > self.thresholds["nach_dependency_high"]:
+            signals.append(
+                self._signal(
+                    "NACH_DEPENDENCY_HIGH",
+                    RiskLevel.HIGH,
+                    nach_dependency_ratio,
+                    self.thresholds["nach_dependency_high"],
+                    "High share of NACH debit mandates in transaction mix.",
+                )
+            )
+        elif nach_dependency_ratio > self.thresholds["nach_dependency_medium"]:
+            signals.append(
+                self._signal(
+                    "NACH_DEPENDENCY_ELEVATED",
+                    RiskLevel.MEDIUM,
+                    nach_dependency_ratio,
+                    self.thresholds["nach_dependency_medium"],
+                    "Elevated NACH debit dependence observed.",
+                )
+            )
+
         # GST vs bank receipts alignment for cross-verification.
         if gst_data:
             total_gst_turnover = sum(max(0.0, g.gstr1_turnover) for g in gst_data)
@@ -211,6 +240,7 @@ class BankStatementAnalyticsEngine:
             cheque_return_rate=round(cheque_return_rate, 4),
             month_end_spike_ratio=round(month_end_spike_ratio, 4),
             salary_stability_score=round(salary_stability_score, 2),
+            nach_dependency_ratio=round(nach_dependency_ratio, 4),
             signals=signals,
             narrative=narrative,
         )

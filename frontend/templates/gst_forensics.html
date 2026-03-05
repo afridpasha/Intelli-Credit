@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GST Forensics | Intelli-Credit</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #0a0e27; color: #fff; min-height: 100vh; }
+        
+        .navbar {
+            background: rgba(10, 14, 39, 0.95) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding: 1rem 0;
+        }
+        
+        .navbar-brand {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .nav-link {
+            color: rgba(255,255,255,0.8) !important;
+            font-weight: 500;
+            margin: 0 1rem;
+            transition: all 0.3s;
+        }
+        
+        .nav-link:hover { color: #fff !important; }
+        
+        .page-header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 4rem 0 3rem;
+            margin-top: 70px;
+        }
+        
+        .page-title {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+        
+        .page-subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .form-card {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 2.5rem;
+            margin-top: -50px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .form-label {
+            color: rgba(255,255,255,0.9);
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-control {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #fff;
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus {
+            background: rgba(255,255,255,0.12);
+            border-color: #f5576c;
+            color: #fff;
+            box-shadow: 0 0 0 0.2rem rgba(245,87,108,0.25);
+        }
+        
+        .form-control::placeholder {
+            color: rgba(255,255,255,0.4);
+        }
+        
+        .btn-submit {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border: none;
+            padding: 1rem 3rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            color: #fff;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(245,87,108,0.4);
+            width: 100%;
+        }
+        
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(245,87,108,0.6);
+        }
+        
+        .flag-card {
+            background: rgba(255,255,255,0.05);
+            border-left: 4px solid;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .flag-card:hover {
+            transform: translateX(5px);
+            background: rgba(255,255,255,0.08);
+        }
+        
+        .flag-critical { border-color: #dc3545; }
+        .flag-high { border-color: #fd7e14; }
+        .flag-medium { border-color: #ffc107; }
+        .flag-low { border-color: #0dcaf0; }
+        
+        .badge-critical { background: #dc3545; }
+        .badge-high { background: #fd7e14; }
+        .badge-medium { background: #ffc107; color: #000; }
+        .badge-low { background: #0dcaf0; color: #000; }
+        
+        .result-card {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .result-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: #f5576c;
+        }
+        
+        .info-box {
+            background: rgba(13,202,240,0.1);
+            border: 1px solid rgba(13,202,240,0.3);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .info-box h4 {
+            color: #0dcaf0;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+        
+        .info-box ul {
+            margin: 0;
+            padding-left: 1.5rem;
+        }
+        
+        .info-box li {
+            margin-bottom: 0.5rem;
+            color: rgba(255,255,255,0.8);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="/"><i class="fas fa-brain"></i> Intelli-Credit</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/document-ingestion">Document Ingestion</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/appraisal">Credit Appraisal</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/gst-forensics">GST Forensics</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/demo-cases">Demo Cases</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="page-header">
+        <div class="container">
+            <h1 class="page-title"><i class="fas fa-shield-alt me-3"></i>GST Forensics Engine</h1>
+            <p class="page-subtitle">5-way cross-verification detecting fraud patterns that manual processes miss</p>
+        </div>
+    </div>
+
+    <div class="container py-5">
+        <div class="form-card">
+            <div class="info-box">
+                <h4><i class="fas fa-info-circle me-2"></i>What We Detect</h4>
+                <ul>
+                    <li><strong>Circular Trading Risk:</strong> GSTR-2A purchases > 150% of sales</li>
+                    <li><strong>Tax Evasion Signal:</strong> GSTR-1 > GSTR-3B by >10%</li>
+                    <li><strong>Cash Economy Indicator:</strong> Bank receipts 30% lower than GST turnover</li>
+                    <li><strong>Seasonal Anomaly:</strong> March revenue spikes (window dressing)</li>
+                    <li><strong>Financial Mismatch:</strong> GST vs audited revenue discrepancy</li>
+                </ul>
+            </div>
+
+            <form id="gstForm">
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label">GSTR-1 Turnover (₹ Cr) *</label>
+                        <input type="number" class="form-control" name="gstr1" required placeholder="115" step="0.01">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">GSTR-3B Turnover (₹ Cr) *</label>
+                        <input type="number" class="form-control" name="gstr3b" required placeholder="114" step="0.01">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">GSTR-2A Purchases (₹ Cr) *</label>
+                        <input type="number" class="form-control" name="gstr2a" required placeholder="68" step="0.01">
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label">Bank Receipts (₹ Cr) *</label>
+                        <input type="number" class="form-control" name="bank_receipts" required placeholder="110" step="0.01">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Audited Revenue (₹ Cr)</label>
+                        <input type="number" class="form-control" name="audited_revenue" placeholder="120" step="0.01">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Filing Period</label>
+                        <input type="text" class="form-control" name="period" placeholder="FY 2023-24" value="FY 2023-24">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-submit">
+                    <i class="fas fa-search me-2"></i> Run GST Forensics Analysis
+                </button>
+            </form>
+
+            <div id="resultSection" style="display: none;" class="result-card">
+                <h3 class="result-title">Forensics Results</h3>
+                <div id="resultContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('gstForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const data = {
+                gst_data: [{
+                    gstr1_turnover: parseFloat(formData.get('gstr1')) * 10000000,
+                    gstr3b_turnover: parseFloat(formData.get('gstr3b')) * 10000000,
+                    gstr2a_purchases: parseFloat(formData.get('gstr2a')) * 10000000,
+                    filing_period: formData.get('period')
+                }],
+                bank_statements: [{
+                    total_receipts: parseFloat(formData.get('bank_receipts')) * 10000000,
+                    period: formData.get('period')
+                }],
+                financial_revenue: formData.get('audited_revenue') ? 
+                    parseFloat(formData.get('audited_revenue')) * 10000000 : 0
+            };
+            
+            try {
+                const response = await fetch('/api/gst-forensics', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                document.getElementById('resultSection').style.display = 'block';
+                
+                if (result.flags && result.flags.length > 0) {
+                    let html = '<div class="mb-3"><strong>Detected Flags:</strong></div>';
+                    result.flags.forEach(flag => {
+                        const severityClass = `flag-${flag.severity.toLowerCase()}`;
+                        const badgeClass = `badge-${flag.severity.toLowerCase()}`;
+                        html += `
+                            <div class="flag-card ${severityClass}">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h5 class="mb-0">${flag.flag_type.replace(/_/g, ' ')}</h5>
+                                    <span class="badge ${badgeClass}">${flag.severity}</span>
+                                </div>
+                                <p class="mb-2">${flag.description}</p>
+                                <small class="text-muted"><strong>Evidence:</strong> ${flag.evidence}</small><br>
+                                <small class="text-muted"><strong>Impact:</strong> ${flag.impact}</small>
+                            </div>
+                        `;
+                    });
+                    document.getElementById('resultContent').innerHTML = html;
+                } else {
+                    document.getElementById('resultContent').innerHTML = `
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle me-2"></i>
+                            <strong>Clean!</strong> No significant GST anomalies detected.
+                        </div>
+                    `;
+                }
+                
+            } catch (error) {
+                document.getElementById('resultSection').style.display = 'block';
+                document.getElementById('resultContent').innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Error: ${error.message}
+                    </div>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>
